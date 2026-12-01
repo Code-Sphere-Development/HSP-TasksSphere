@@ -1,7 +1,7 @@
 # HSP-TasksSphere
 
 TasksSphere-Plugin für HomeSphere. Es bringt eine [TasksSphere](https://github.com/Code-Sphere-Development/TasksSphere)-Instanz
-nach HomeSphere: To-do-Listen, einen Kalender der Termine und drei Zähler. Plugin-ID: `tasksphere`. Das Plugin liefert nur
+nach HomeSphere: To-do-Listen, einen Kalender der Termine und drei Zähler. Plugin-ID: `taskssphere`. Das Plugin liefert nur
 Quelldaten; Rechte, Zuweisung, Rotation und Erinnerungen bleiben Sache des Kerns.
 
 ## Was es kann
@@ -93,7 +93,7 @@ unverschlüsselt: im Heimnetz vertretbar, sonst `https://` verwenden.
 ```bash
 make test                                   # go test ./...
 make check SMARTHOME=/pfad/zu/smarthome     # baut und lässt den Kern das Paket prüfen (market pack)
-make package SMARTHOME=/pfad/zu/smarthome   # dist/tasksphere-<version>-<os>-<arch>.tar.gz
+make package SMARTHOME=/pfad/zu/smarthome   # dist/taskssphere-<version>-<os>-<arch>.tar.gz
 ```
 
 Lokal baut das Plugin gegen das SDK in einem Checkout von HomeSphere. Dafür eine `go.work` anlegen (sie ist nicht im Repo):

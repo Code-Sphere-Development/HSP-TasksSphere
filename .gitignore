@@ -1,6 +1,6 @@
-/plugin/plugin-tasksphere
+/plugin/plugin-taskssphere
 /dist/
 /go.work
 /go.work.sum
 /HSP-TasksSphere
-/plugin-tasksphere
+/plugin-taskssphere

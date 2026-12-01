@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	deviceID = "tasksphere"
+	deviceID = "taskssphere"
 	// failuresBeforeUnavailable: a failed poll keeps the last counters until
 	// this many in a row have failed (an auth error counts at once).
 	failuresBeforeUnavailable = 3

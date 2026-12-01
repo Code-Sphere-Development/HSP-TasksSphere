@@ -1,8 +1,8 @@
-id: tasksphere
+id: taskssphere
 name: {de: TasksSphere, en: TasksSphere}
 version: 0.1.0
 protocol: 1
-executable: plugin-tasksphere   # built by `make build` (go build .)
+executable: plugin-taskssphere   # built by `make build` (go build .)
 config_schema: schema.json
 translations: i18n
 provides: [tasks, calendar]

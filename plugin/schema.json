@@ -9,19 +9,19 @@
     "base_url": {
       "type": "string",
       "format": "uri",
-      "title": "tasksphere.config.base_url"
+      "title": "taskssphere.config.base_url"
     },
     "token": {
       "type": "string",
       "format": "password",
-      "title": "tasksphere.config.token"
+      "title": "taskssphere.config.token"
     },
     "poll_minutes": {
       "type": "integer",
       "minimum": 1,
       "maximum": 120,
       "default": 5,
-      "title": "tasksphere.config.poll_minutes"
+      "title": "taskssphere.config.poll_minutes"
     }
   }
 }

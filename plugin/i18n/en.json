@@ -1,5 +1,5 @@
 {
-  "tasksphere.config.base_url": "Address of the TasksSphere instance (http or https, e.g. https://tasks.example.org)",
-  "tasksphere.config.token": "API token (create it in TasksSphere under Profile → API token)",
-  "tasksphere.config.poll_minutes": "Polling interval in minutes (1–120)"
+  "taskssphere.config.base_url": "Address of the TasksSphere instance (http or https, e.g. https://tasks.example.org)",
+  "taskssphere.config.token": "API token (create it in TasksSphere under Profile → API token)",
+  "taskssphere.config.poll_minutes": "Polling interval in minutes (1–120)"
 }

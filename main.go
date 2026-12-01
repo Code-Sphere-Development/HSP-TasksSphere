@@ -1,4 +1,4 @@
-// Command plugin-tasksphere brings a TasksSphere instance into HomeSphere:
+// Command plugin-taskssphere brings a TasksSphere instance into HomeSphere:
 // to-do lists and a calendar (provides: [tasks, calendar]) and a device with
 // three counters (see plugin/plugin.yaml).
 package main
@@ -41,7 +41,7 @@ type handler struct {
 	now       func() time.Time
 }
 
-func main() { pluginsdk.Run("tasksphere", &handler{}) }
+func main() { pluginsdk.Run("taskssphere", &handler{}) }
 
 // zone is the time zone TasksSphere's wall-clock times are read in. The
 // plugin protocol does not hand the core's zone over; the plugin process

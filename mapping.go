@@ -22,11 +22,22 @@ const (
 	listTypeCheck = "checklist"
 )
 
-// parseWall reads a time of the API (or its "T" variant, or a date) as wall
-// clock. The result carries no zone meaning: it is only split into fields or
-// anchored with at().
+// wallZone is the zone wall clock values are read in: TasksSphere writes
+// most times as wall clock without zone, but some (planned_at of
+// api/tasks/occurrences) as an absolute time ("2026-12-02T08:00:00.000000Z"),
+// which is turned into the wall clock of this zone. Tests may replace it.
+var wallZone = time.Local
+
+// parseWall reads a time of the API as wall clock: "2006-01-02 15:04:05",
+// its "T" variants, a date, or an RFC 3339 time with zone (converted to
+// wallZone). The result carries no zone meaning: it is only split into
+// fields or anchored with at().
 func parseWall(s string) (time.Time, bool) {
 	s = strings.TrimSpace(s)
+	if t, err := time.Parse(time.RFC3339Nano, s); err == nil {
+		l := t.In(wallZone)
+		return time.Date(l.Year(), l.Month(), l.Day(), l.Hour(), l.Minute(), l.Second(), 0, time.UTC), true
+	}
 	for _, layout := range []string{apiTime, "2006-01-02T15:04:05", "2006-01-02T15:04", "2006-01-02"} {
 		if t, err := time.Parse(layout, s); err == nil {
 			return t, true

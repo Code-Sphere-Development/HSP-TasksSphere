@@ -171,11 +171,21 @@ func checklistItem(it apiChecklistItem) pluginsdk.TaskItem {
 	return pluginsdk.TaskItem{ID: strconv.Itoa(it.ID), Title: it.Title, Notes: str(it.Note), Done: it.IsCompleted}
 }
 
-// taskItem maps an open task; the completions are filled by the caller.
-func taskItem(t apiTask) pluginsdk.TaskItem {
+// taskItem maps an open task; the completions are filled by the caller. The
+// API names the responsible user by id only: when that is the owner of the
+// token, their name and e-mail (api/profile) go to the core as the assignee,
+// which matches them against its users. Tasks assigned to anybody else carry
+// no assignee.
+func taskItem(t apiTask, me *apiUser) pluginsdk.TaskItem {
 	date, tod := dueFields(t.DueAt)
-	return pluginsdk.TaskItem{ID: strconv.Itoa(t.ID), Title: t.Title, Notes: str(t.Description),
+	it := pluginsdk.TaskItem{ID: strconv.Itoa(t.ID), Title: t.Title, Notes: str(t.Description),
 		DueDate: date, DueTime: tod, Recurring: t.recurring(), Completions: []pluginsdk.TaskCompletion{}}
+	if me != nil && t.AssignedTo != nil && *t.AssignedTo == me.ID {
+		if name, email := me.displayName(), strings.TrimSpace(me.Email); name != "" || email != "" {
+			it.Assignee = &pluginsdk.TaskAssignee{Name: name, Email: email}
+		}
+	}
+	return it
 }
 
 // taskItems maps the open tasks and the latest completions (at most the 10
@@ -183,7 +193,7 @@ func taskItem(t apiTask) pluginsdk.TaskItem {
 // task go to its item; a task that is not open any more (done once) comes
 // back as a done item, so the core can show it and reopen it. Completions
 // is never nil: the endpoint answered.
-func taskItems(open []apiTask, done []apiCompletion, loc *time.Location) []pluginsdk.TaskItem {
+func taskItems(open []apiTask, done []apiCompletion, loc *time.Location, me *apiUser) []pluginsdk.TaskItem {
 	byTask := map[int][]apiCompletion{}
 	for _, c := range done {
 		if c.Task != nil {
@@ -193,7 +203,7 @@ func taskItems(open []apiTask, done []apiCompletion, loc *time.Location) []plugi
 	items := make([]pluginsdk.TaskItem, 0, len(open)+len(byTask))
 	seen := map[int]bool{}
 	for _, t := range open {
-		it := taskItem(t)
+		it := taskItem(t, me)
 		it.Completions = completions(byTask[t.ID], loc)
 		items = append(items, it)
 		seen[t.ID] = true
@@ -208,7 +218,7 @@ func taskItems(open []apiTask, done []apiCompletion, loc *time.Location) []plugi
 				latest = c
 			}
 		}
-		it := taskItem(*latest.Task)
+		it := taskItem(*latest.Task, me)
 		// The completed occurrence is the due date a reopen must name.
 		it.DueDate, it.DueTime = dueFields(latest.PlannedAt)
 		it.Done = true

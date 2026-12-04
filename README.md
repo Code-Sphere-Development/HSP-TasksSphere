@@ -14,6 +14,12 @@ Quelldaten; Rechte, Zuweisung, Rotation und Erinnerungen bleiben Sache des Kerns
 | Kalender **Termine** (nur lesend) | `api/tasks/occurrences?start&end`, Wiederholungen aufgelöst |
 | Gerät **TasksSphere** | Sensoren **Überfällig**, **Heute fällig**, **Heute erledigt** (Namen nach Systemsprache, de/en) |
 
+**Zuständige Person.** TasksSphere nennt die zuständige Person einer Aufgabe nur als ID (`assigned_to`), nicht mit Name oder
+E-Mail. Gehört die Aufgabe dem Inhaber des Tokens, meldet das Plugin dessen Namen und E-Mail aus `api/profile` als `Assignee` an
+den Kern; der ordnet sie dem passenden HomeSphere-Benutzer zu (E-Mail gegen Benutzername, sonst Name gegen Anzeige- oder
+Benutzername; ohne eindeutigen Treffer steht die Aufgabe auf „Zuweisung nötig“). Aufgaben anderer Personen kommen ohne Angabe.
+Das braucht einen Kern mit dem SDK-Feld `TaskItem.Assignee`; der Release-Workflow muss dafür auf einen neueren Kern-Commit zeigen.
+
 Schreibend: Anlegen, Ändern, Löschen sowie Erledigen und Wieder-Öffnen (`complete`/`uncomplete` mit `planned_at`, wie in der
 Home-Assistant-Integration). Bei Checklisten-Einträgen ist „erledigt“ ein Ändern von `is_completed`.
 

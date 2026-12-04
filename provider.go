@@ -92,7 +92,12 @@ func (h *handler) taskData(ctx context.Context, cl *client, loc *time.Location) 
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	return taskItems(open, done, loc), open, done, nil
+	// Whose token this is names the assignee of the tasks assigned to them; the
+	// profile is asked once (best effort: without it tasks carry no assignee).
+	if cl.owner() == nil {
+		_ = cl.profile(ctx)
+	}
+	return taskItems(open, done, loc, cl.owner()), open, done, nil
 }
 
 // itemOf reads the task with the ID (open or one of the latest completions).
@@ -169,7 +174,7 @@ func (h *handler) CreateTask(ctx context.Context, req pluginsdk.CreateTaskReques
 		if t.ID == 0 {
 			return pluginsdk.TaskItem{}, providerError(errInvalidReply)
 		}
-		return h.itemOr(ctx, cl, loc, taskItem(t)), nil
+		return h.itemOr(ctx, cl, loc, taskItem(t, cl.owner())), nil
 	})
 }
 

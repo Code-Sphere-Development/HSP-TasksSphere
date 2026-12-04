@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -42,6 +43,9 @@ type client struct {
 	base  string // without trailing slash
 	token string
 	http  *http.Client
+
+	mu sync.Mutex
+	me *apiUser // the owner of the token (api/profile), once known
 }
 
 func newClient(base, token string) *client {
@@ -124,6 +128,27 @@ type apiTask struct {
 	Description    *string `json:"description"`
 	DueAt          *string `json:"due_at"`
 	RecurrenceRule any     `json:"recurrence_rule"`
+	// AssignedTo is the id of the user responsible for the task (the API gives
+	// the id only, not the name or e-mail of anybody else).
+	AssignedTo *int `json:"assigned_to"`
+}
+
+// apiUser is the owner of the token as api/profile answers.
+type apiUser struct {
+	ID        int     `json:"id"`
+	Name      string  `json:"name"`
+	FirstName *string `json:"first_name"`
+	LastName  *string `json:"last_name"`
+	Email     string  `json:"email"`
+}
+
+// displayName is the full name, else the name the API gives.
+func (u apiUser) displayName() string {
+	full := strings.TrimSpace(strings.TrimSpace(str(u.FirstName)) + " " + strings.TrimSpace(str(u.LastName)))
+	if full != "" {
+		return full
+	}
+	return strings.TrimSpace(u.Name)
 }
 
 // recurring: the rule is set (null, empty string or empty object mean none).
@@ -171,8 +196,26 @@ type apiOccurrence struct {
 	Task        *apiTask `json:"task"`
 }
 
+// profile checks the token and remembers whose it is (owner).
 func (c *client) profile(ctx context.Context) error {
-	return c.do(ctx, http.MethodGet, "api/profile", nil, nil, nil, false)
+	var u apiUser
+	if err := c.do(ctx, http.MethodGet, "api/profile", nil, nil, &u, false); err != nil {
+		return err
+	}
+	if u.ID > 0 {
+		c.mu.Lock()
+		c.me = &u
+		c.mu.Unlock()
+	}
+	return nil
+}
+
+// owner returns the owner of the token as the last profile call saw them
+// (nil if unknown).
+func (c *client) owner() *apiUser {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.me
 }
 
 func (c *client) taskLists(ctx context.Context) ([]apiTaskList, error) {

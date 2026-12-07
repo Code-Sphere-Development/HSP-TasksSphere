@@ -1,6 +1,6 @@
 id: taskssphere
 name: {de: TasksSphere, en: TasksSphere}
-version: 0.1.1
+version: 0.1.2
 protocol: 1
 executable: plugin-taskssphere   # built by `make build` (go build .)
 config_schema: schema.json

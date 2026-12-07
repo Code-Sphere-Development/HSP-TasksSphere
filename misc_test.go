@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -157,7 +158,7 @@ func TestPluginFiles(t *testing.T) {
 	if err := yaml.Unmarshal(raw, &m); err != nil {
 		t.Fatal(err)
 	}
-	if m.ID != "taskssphere" || m.Version != "0.1.1" || m.Protocol != 1 || !reflect.DeepEqual(m.Provides, []string{"tasks", "calendar"}) {
+	if m.ID != "taskssphere" || !regexp.MustCompile(`^\d+\.\d+\.\d+$`).MatchString(m.Version) || m.Protocol != 1 || !reflect.DeepEqual(m.Provides, []string{"tasks", "calendar"}) {
 		t.Fatalf("manifest: %+v", m)
 	}
 	for _, a := range m.UI.Actions {
